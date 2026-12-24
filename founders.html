@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!-- <!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -144,18 +144,18 @@
     </section>
 
     <main class="team">
-        <!-- FOUNDER: Aditya Dixit -->
-        <article class="card">
+        FOUNDER: Aditya Dixit -->
+<!-- <article class="card">
             <img src="assets/founder.jpg" alt="Founder photo">
             <h2>Aditya Dixit</h2>
             <div class="role">Founder</div>
             <p class="info">IIT Kanpur</p>
             <p>Aditya Dixit is the Founder of Nishtha Institute. With his IIT Kanpur background, Sir aims to help
                 students build clear concepts and prepare for their exams with confidence.</p>
-        </article>
+        </article> -->
 
-        <!-- CO-FOUNDER -->
-        <article class="card">
+<!-- CO-FOUNDER -->
+<!-- <article class="card">
             <img src="assets/cofounder.jpg" alt="Co-Founder photo">
             <h2>Sayed Ahmad</h2>
             <div class="role">Co-Founder</div>
@@ -163,6 +163,295 @@
             <p>Sayed Ahmad is the Co-Founder of Nishtha Institute. A B.Tech graduate, Sir is committed to giving
                 students
                 proper guidance and a supportive place to learn.</p>
+        </article>
+    </main>
+
+    <footer>
+        Contact: <a href="tel:8864070891">88640 70891</a> | <a href="tel:6387375048">63873 75048</a>
+    </footer>
+
+</body> -->
+
+<!-- </html> --> -->
+
+
+//
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Founder & Co-Founder | Nishtha Institute</title>
+
+    <!-- SEO: page description and indexing -->
+    <meta name="description"
+        content="Meet Aditya Dixit, Founder of Nishtha Institute with an IIT Kanpur background, and Sayed Ahmad, Co-Founder and B.Tech graduate. Learn about their educational focus, skills, Prashnora AI project and vision for education.">
+    <meta name="keywords"
+        content="Nishtha Institute founder, Nishtha Institute co-founder, Aditya Dixit, Sayed Ahmad, IIT Kanpur, B.Tech, Prashnora AI, education, web development, entrepreneurship, digital marketing">
+    <meta name="author" content="Nishtha Institute">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="googlebot" content="index, follow">
+    <meta name="theme-color" content="#121d36">
+
+    <!-- Social sharing metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Founder & Co-Founder | Nishtha Institute">
+    <meta property="og:description"
+        content="Get to know Aditya Dixit and Sayed Ahmad, the people behind Nishtha Institute, their backgrounds and their educational vision.">
+    <meta property="og:site_name" content="Nishtha Institute">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: #2f3b52;
+            background: #f8fafc;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #121d36;
+            color: #fff;
+            padding: 16px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header strong {
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+        }
+
+        header strong span {
+            color: #f2a900;
+        }
+
+        header a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .title {
+            text-align: center;
+            padding: 48px 20px 10px;
+        }
+
+        .title h1 {
+            color: #121d36;
+            font-size: 2.1rem;
+        }
+
+        .title p {
+            color: #64748b;
+        }
+
+        .team {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 30px 20px 50px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 30px 24px;
+            text-align: center;
+            border-top: 5px solid #f2a900;
+            box-shadow: 0 10px 30px rgba(18, 29, 54, 0.1);
+        }
+
+        .card img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: top;
+            border: 4px solid #121d36;
+            background: #e2e8f0;
+        }
+
+        .card h2 {
+            color: #121d36;
+            margin-top: 16px;
+        }
+
+        .role {
+            color: #d18f00;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        .info {
+            margin: 14px 0;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            background: #121d36;
+            color: #fff;
+            padding: 18px;
+        }
+
+        footer a {
+            color: #f2a900;
+            text-decoration: none;
+        }
+    </style>
+
+    <!-- Structured data: helps search engines understand the institute and leadership profiles -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": "Nishtha Institute",
+        "founder": [
+            {
+                "@type": "Person",
+                "@id": "#aditya-dixit",
+                "name": "Aditya Dixit",
+                "jobTitle": "Founder",
+                "alumniOf": {
+                    "@type": "CollegeOrUniversity",
+                    "name": "IIT Kanpur"
+                },
+                "description": "Aditya Dixit is the Founder of Nishtha Institute. With an IIT Kanpur background, his educational focus is to help students build clear concepts and prepare for examinations with confidence."
+            },
+            {
+                "@type": "Person",
+                "@id": "#sayed-ahmad",
+                "name": "Sayed Ahmad",
+                "jobTitle": "Co-Founder",
+                "hasCredential": {
+                    "@type": "EducationalOccupationalCredential",
+                    "credentialCategory": "Bachelor of Technology (B.Tech)"
+                },
+                "knowsAbout": [
+                    "Web Development",
+                    "Entrepreneurship",
+                    "Digital Marketing",
+                    "Education Technology"
+                ],
+                "description": "Sayed Ahmad is the Co-Founder of Nishtha Institute, a B.Tech graduate with interests in web development, entrepreneurship and digital marketing. He is associated with the Prashnora AI project and aims to help build a leading education platform."
+            }
+        ]
+    }
+    </script>
+</head>
+
+<body>
+
+    <header>
+        <strong>NISHTHA <span>INSTITUTE</span></strong>
+        <a href="index.html">← Back to Home</a>
+    </header>
+
+    <section class="title">
+        <h1>Our Founder & Co-Founder</h1>
+        <p>The people behind Nishtha Institute</p>
+    </section>
+
+    <main class="team">
+        <!-- FOUNDER: Aditya Dixit -->
+        <article class="card" id="aditya-dixit">
+            <img src="assets/founder.jpg" alt="Aditya Dixit - Founder of Nishtha Institute">
+            <h2>Aditya Dixit</h2>
+            <div class="role">Founder</div>
+            <p class="info">IIT Kanpur</p>
+
+            <p>
+                Aditya Dixit is the Founder of Nishtha Institute. With his IIT Kanpur background,
+                he aims to help students build clear concepts and prepare for their exams with confidence.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:20px; font-size:1.05rem;">About the Founder</h3>
+            <p>
+                As Founder, Aditya is associated with the educational direction of Nishtha Institute.
+                His stated focus is to make learning more understandable, strengthen students'
+                conceptual foundations and support confident examination preparation.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Education & Academic Background</h3>
+            <p>
+                Aditya Dixit's academic background includes IIT Kanpur. This is the educational
+                background identified in his Nishtha Institute profile.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Educational Focus</h3>
+            <p>
+                His focus is on clear concepts, effective understanding of subjects and helping
+                students approach their examinations with confidence.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Role at Nishtha Institute</h3>
+            <p>
+                As Founder, he helps shape the institute's purpose: providing students with
+                guidance and a supportive environment for learning.
+            </p>
+        </article>
+
+        <!-- CO-FOUNDER: Sayed Ahmad -->
+        <article class="card" id="sayed-ahmad">
+            <img src="assets/cofounder.jpg" alt="Sayed Ahmad - Co-Founder of Nishtha Institute">
+            <h2>Sayed Ahmad</h2>
+            <div class="role">Co-Founder</div>
+            <p class="info">B.Tech</p>
+
+            <p>
+                Sayed Ahmad is the Co-Founder of Nishtha Institute. A B.Tech graduate, he is committed
+                to giving students proper guidance and a supportive place to learn.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:20px; font-size:1.05rem;">About the Co-Founder</h3>
+            <p>
+                Sayed Ahmad is interested in the role of technology, entrepreneurship and digital
+                platforms in creating useful learning experiences. At Nishtha Institute, his aim is
+                to contribute to an education platform that helps students move toward their goals.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Education</h3>
+            <p>
+                Sayed Ahmad is a Bachelor of Technology (B.Tech) graduate.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Skills & Areas of Interest</h3>
+            <p>
+                His stated skills and professional interests include Web Development,
+                Entrepreneurship and Digital Marketing.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Project - Prashnora AI</h3>
+            <p>
+                Prashnora AI is a project associated with Sayed Ahmad. It reflects his interest
+                in technology and building digital projects. More specific product features and
+                project details can be added when confirmed.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Vision & Mission</h3>
+            <p>
+                His aim is to build a leading education platform and help students achieve their
+                goals through proper guidance, a supportive learning environment and useful technology.
+            </p>
+
+            <h3 style="color:#121d36; margin-top:18px; font-size:1.05rem;">Role at Nishtha Institute</h3>
+            <p>
+                As Co-Founder, Sayed Ahmad contributes to the institute's broader direction with
+                an interest in technology, entrepreneurship and digital growth.
+            </p>
         </article>
     </main>
 
