@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Dashboard | Nishtha</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 15px Arial;
+            background: #f3f6fb;
+            color: #14213d
+        }
+
+        header {
+            background: #14213d;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between
+        }
+
+        header span {
+            color: #e5a928
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px
+        }
+
+        .welcome,
+        .tile {
+            background: white;
+            border: 1px solid #dce4f0;
+            border-radius: 13px;
+            padding: 22px;
+            margin: 18px 0
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #14213d, #263e69);
+            color: white
+        }
+
+        .profile,
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px
+        }
+
+        .columns {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .test {
+            border: 1px solid #dce4f0;
+            border-radius: 9px;
+            padding: 14px;
+            margin: 12px 0
+        }
+
+        .meta {
+            color: #64748b;
+            font-size: 13px;
+            margin: 8px 0
+        }
+
+        .start {
+            display: inline-block;
+            background: #14213d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 7px
+        }
+
+        @media(max-width:650px) {
+
+            .profile,
+            .columns {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header><b>NISHTHA <span>INSTITUTE</span></b><button id="logout">Logout</button></header>
+    <main id="main" hidden>
+        <section class="welcome">
+            <h1>Welcome, <span id="name"></span></h1>
+            <p>Mathematics Test Series Dashboard</p>
+        </section>
+        <section class="profile">
+            <div class="tile">Student<br><b id="pname"></b></div>
+            <div class="tile">Email<br><b id="email"></b></div>
+            <div class="tile">Class<br><b id="class"></b></div>
+        </section>
+        <h2>My Mathematics Tests</h2>
+        <section class="columns">
+            <div class="tile">
+                <h3>Chapter-wise Tests</h3>
+                <div id="chapter"></div>
+            </div>
+            <div class="tile">
+                <h3>Full Length Tests</h3>
+                <div id="full"></div>
+            </div>
+        </section>
+    </main>
+    <div id="msg" style="padding:50px;text-align:center">Checking account...</div>
+    <script type="module">
+        import { auth, db } from "./firebase-config.js"; import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js"; import { doc, getDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+        const $ = id => document.getElementById(id); function add(el, d) { const t = d.data(), a = document.createElement("article"); a.className = "test"; const h = document.createElement("h4"); h.textContent = t.title || "Mathematics Test"; const m = document.createElement("p"); m.className = "meta"; m.textContent = `${t.chapter || "Full Syllabus"} • ${t.questionCount || 0} questions • ${t.durationMinutes || 60} minutes`; const link = document.createElement("a"); link.className = "start"; link.href = "student-test.html?testId=" + encodeURIComponent(d.id); link.textContent = "Start Test"; a.append(h, m, link); el.append(a) }
+        onAuthStateChanged(auth, async u => { if (!u) { location.replace("student-login.html"); return } try { const p = await getDoc(doc(db, "students", u.uid)); if (!p.exists()) throw Error("Student profile not found"); const s = p.data(); $("name").textContent = s.fullName || "Student"; $("pname").textContent = s.fullName || ""; $("email").textContent = s.email || u.email; $("class").textContent = s.studentClass || ""; const snap = await getDocs(query(collection(db, "tests"), where("published", "==", true), where("studentClass", "==", s.studentClass))); let c = 0, f = 0; snap.forEach(d => { if (d.data().testType === "full") { add($("full"), d); f++ } else { add($("chapter"), d); c++ } }); if (!c) $("chapter").textContent = "No chapter-wise tests yet."; if (!f) $("full").textContent = "No full-length tests yet."; $("main").hidden = false; $("msg").hidden = true } catch (e) { $("msg").textContent = e.message } });
+        $("logout").onclick = async () => { await signOut(auth); location.replace("student-login.html") };
+    </script>
+</body>
+
+</html>

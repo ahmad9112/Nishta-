@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login | Nishtha Institute</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #14213d;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      background: white;
+      padding: 38px;
+      border-radius: 16px;
+      box-shadow: 0 8px 35px rgba(20,33,61,.09);
+    }
+
+    .brand {
+      text-align: center;
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 30px;
+    }
+
+    .brand span {
+      color: #e5a928;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border: 1px solid #d8deea;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #14213d;
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #14213d;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      padding: 15px;
+      background: #14213d;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .bottom {
+      text-align: center;
+      margin-top: 25px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    a {
+      color: #14213d;
+      font-weight: bold;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-card">
+
+    <div class="brand">
+      NISHTHA <span>INSTITUTE</span>
+    </div>
+
+    <h2>Student Login</h2>
+
+    <p class="subtitle">
+      Login to access your Mathematics Test Series
+    </p>
+
+    <form id="loginForm">
+
+      <label>
+        Email Address
+        <input
+          type="email"
+          id="email"
+          required
+          placeholder="Enter your registered email"
+        >
+      </label>
+
+      <label>
+        Password
+        <input
+          type="password"
+          id="password"
+          required
+          placeholder="Enter your password"
+        >
+      </label>
+
+      <a class="forgot" href="#" id="forgotPassword">
+        Forgot Password?
+      </a>
+
+      <button type="submit" id="loginBtn">
+        Login to Account
+      </button>
+
+      <p id="message" role="status"></p>
+
+    </form>
+
+    <div class="bottom">
+      Don't have an account?
+      <a href="student-register.html">Create Account</a>
+    </div>
+
+    <a class="back" href="test-series.html">
+      ← Back to Test Series
+    </a>
+
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+
+    import {
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    import {
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginBtn");
+
+    function showMessage(text, color = "red") {
+      message.style.color = color;
+      message.textContent = text;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      button.disabled = true;
+      button.textContent = "Logging in...";
+      showMessage("");
+
+      try {
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        const profileRef = doc(
+          db,
+          "students",
+          credential.user.uid
+        );
+
+        const profileSnap = await getDoc(profileRef);
+
+        if (!profileSnap.exists()) {
+          showMessage(
+            "Student profile not found. Please contact the institute."
+          );
+
+          await auth.signOut();
+          return;
+        }
+
+        showMessage("Login successful! Opening dashboard...", "green");
+
+        window.location.href = "student-dashboard.html";
+
+      } catch (error) {
+        console.error(error);
+
+        const errors = {
+          "auth/invalid-credential":
+            "Incorrect email or password.",
+
+          "auth/user-not-found":
+            "No account found with this email.",
+
+          "auth/wrong-password":
+            "Incorrect password.",
+
+          "auth/invalid-email":
+            "Please enter a valid email.",
+
+          "auth/too-many-requests":
+            "Too many attempts. Please try again later."
+        };
+
+        showMessage(
+          errors[error.code] || error.message
+        );
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "Login to Account";
+      }
+    });
+
+    document.getElementById("forgotPassword")
+      .addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+
+        if (!email) {
+          showMessage("Enter your email address first.");
+          return;
+        }
+
+        try {
+          await sendPasswordResetEmail(auth, email);
+
+          showMessage(
+            "Password reset link sent. Check your email.",
+            "green"
+          );
+
+        } catch (error) {
+          console.error(error);
+          showMessage(error.message);
+        }
+      });
+  </script>
+
+</body>
+</html>

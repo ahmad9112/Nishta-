@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Tests | Nishtha Institute</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #14213d;
+            color: #fff;
+            padding: 16px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #dce4f0;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd6e5;
+            border-radius: 7px;
+            margin-top: 7px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 75px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #14213d;
+            color: #fff;
+        }
+
+        .green {
+            background: #087f5b;
+            color: #fff;
+        }
+
+        .soft {
+            background: #e8edf6;
+        }
+
+        .q {
+            border: 1px solid #dce4f0;
+            border-radius: 9px;
+            padding: 14px;
+            margin: 14px 0;
+        }
+
+        .q.review {
+            background: #fff8e6;
+            border-color: #f59e0b;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        #msg {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #msg.error {
+            color: #dc2626;
+        }
+
+        #msg.success {
+            color: #087f5b;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media(max-width:650px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 14px 16px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <b>NISHTHA INSTITUTE · ADMIN TESTS</b>
+        <button id="logout">Logout</button>
+    </header>
+
+    <main id="panel" hidden>
+
+        <!-- CREATE TEST -->
+        <section class="card">
+
+            <h2>Create PDF Mathematics Test</h2>
+
+            <label>
+                Test title
+                <input id="title" placeholder="Limits Full Test">
+            </label>
+
+            <div class="grid">
+
+                <label>
+                    Class
+                    <select id="studentClass" required>
+                        <option value="">Choose class</option>
+                        <option value="Class 11th">Class 11th</option>
+                        <option value="Class 12th">Class 12th</option>
+                        <option value="IIT JEE">IIT JEE</option>
+                    </select>
+                </label>
+
+                <label>
+                    Chapter / Syllabus
+                    <input id="chapter" value="Full Syllabus">
+                </label>
+
+            </div>
+
+            <label>
+                Google Drive PDF URL
+                <input id="pdf" placeholder="https://drive.google.com/file/d/.../view">
+            </label>
+
+            <p class="muted">
+                Drive access must be Anyone with the link - Viewer.
+                PDF maximum 10 MB.
+            </p>
+
+            <div class="grid">
+
+                <label>
+                    Maximum duration (minutes)
+                    <input id="duration" type="number" min="1" max="300" value="60">
+                </label>
+
+                <label>
+                    Total marks
+                    <input id="marks" type="number" min="1" value="50">
+                </label>
+
+            </div>
+
+            <button class="primary" id="generate">
+                Generate Questions with AI
+            </button>
+
+            <p id="msg" role="status"></p>
+
+            <!-- QUESTION REVIEW -->
+            <div id="review" hidden>
+
+                <h3>Verify extracted questions</h3>
+
+                <p class="muted">
+                    Correct the question, options, answer and explanation.
+                    Resolve every review flag before publishing.
+                </p>
+
+                <div id="questions"></div>
+
+                <div class="actions">
+                    <button class="soft" id="draft">
+                        Save Draft
+                    </button>
+
+                    <button class="green" id="publish">
+                        Verify & Publish
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CREATED TESTS -->
+        <section class="card">
+
+            <h3>Created Tests</h3>
+
+            <div id="tests">
+                Loading...
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="gate" style="padding:50px;text-align:center">
+        Checking admin access...
+    </div>
+
+    <script type="module">
+
+        // ==========================================
+        // 1. IMPORT FIREBASE
+        // ==========================================
+
+        import {
+            auth,
+            db
+        } from "./firebase-config.js";
+
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+        import {
+            collection,
+            addDoc,
+            doc,
+            getDocs,
+            query,
+            orderBy,
+            serverTimestamp,
+            writeBatch,
+            updateDoc
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+
+
+        // ==========================================
+        // 2. CONFIGURATION
+        // ==========================================
+
+        const ADMIN = "NsPNRUp7uBekM2c6u4RIFFPCF6I2";
+
+        const $ = id => document.getElementById(id);
+
+        let user = null;
+        let items = [];
+
+
+        // ==========================================
+        // 3. MESSAGE HELPER
+        // ==========================================
+
+        function say(message, type = "") {
+
+            $("msg").textContent = message;
+
+            $("msg").className = type;
+
+        }
+
+
+        // ==========================================
+        // 4. DRAW QUESTIONS
+        // ==========================================
+
+        function draw() {
+
+            const root = $("questions");
+
+            root.replaceChildren();
+
+            items.forEach((q, i) => {
+
+                const box = document.createElement("div");
+
+                box.className =
+                    "q" + (q.needsReview ? " review" : "");
+
+                const heading = document.createElement("h4");
+
+                box.append(heading);
+
+                function updateHeading() {
+
+                    heading.textContent =
+                        `Question ${i + 1}` +
+                        (q.needsReview ? " — NEEDS REVIEW" : "");
+
+                    box.classList.toggle(
+                        "review",
+                        q.needsReview
+                    );
+
+                }
+
+                // Question text
+                const question = document.createElement("textarea");
+
+                question.value = q.question;
+
+                question.placeholder = "Enter question";
+
+                box.append(question);
+
+
+                // Options
+                const grid = document.createElement("div");
+
+                grid.className = "grid";
+
+                const opts = q.options.map((value, j) => {
+
+                    const label = document.createElement("label");
+
+                    label.textContent = "Option " + "ABCD"[j];
+
+                    const input = document.createElement("input");
+
+                    input.value = value;
+
+                    input.placeholder = "Enter option";
+
+                    label.append(input);
+
+                    grid.append(label);
+
+                    return input;
+
+                });
+
+                box.append(grid);
+
+
+                // Correct answer
+                const answerLabel = document.createElement("label");
+
+                answerLabel.textContent = "Correct Answer";
+
+                const answer = document.createElement("select");
+
+                [
+                    ["0", "Correct option A"],
+                    ["1", "Correct option B"],
+                    ["2", "Correct option C"],
+                    ["3", "Correct option D"]
+                ].forEach(([value, text]) => {
+
+                    const option = document.createElement("option");
+
+                    option.value = value;
+
+                    option.textContent = text;
+
+                    answer.append(option);
+
+                });
+
+                if (
+                    Number.isInteger(q.correctOption) &&
+                    q.correctOption >= 0 &&
+                    q.correctOption <= 3
+                ) {
+
+                    answer.value = String(q.correctOption);
+
+                } else {
+
+                    answer.selectedIndex = -1;
+
+                }
+
+                answerLabel.append(answer);
+
+                box.append(answerLabel);
+
+
+                // Explanation
+                const explanationLabel = document.createElement("label");
+
+                explanationLabel.textContent = "Explanation";
+
+                const explanation = document.createElement("textarea");
+
+                explanation.value = q.explanation;
+
+                explanation.placeholder = "Enter solution/explanation";
+
+                explanationLabel.append(explanation);
+
+                box.append(explanationLabel);
+
+
+                // Manual review checkbox
+                const flag = document.createElement("label");
+
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+
+                checkbox.checked = q.needsReview;
+
+                checkbox.style.width = "auto";
+
+                flag.append(
+                    checkbox,
+                    document.createTextNode(" Needs manual review")
+                );
+
+                box.append(flag);
+
+
+                // Synchronize edits
+                function sync() {
+
+                    q.question = question.value.trim();
+
+                    q.options = opts.map(
+                        input => input.value.trim()
+                    );
+
+                    q.correctOption =
+                        answer.value === ""
+                            ? -1
+                            : Number(answer.value);
+
+                    q.explanation = explanation.value.trim();
+
+                    q.needsReview = checkbox.checked;
+
+                    if (
+                        !q.question ||
+                        q.options.some(option => !option) ||
+                        !Number.isInteger(q.correctOption) ||
+                        q.correctOption < 0 ||
+                        q.correctOption > 3
+                    ) {
+
+                        q.needsReview = true;
+
+                        checkbox.checked = true;
+
+                    }
+
+                    updateHeading();
+
+                }
+
+
+                [question, ...opts, explanation].forEach(input => {
+
+                    input.addEventListener("input", sync);
+
+                });
+
+                answer.addEventListener("change", sync);
+
+                checkbox.addEventListener("change", sync);
+
+                updateHeading();
+
+                root.append(box);
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 5. LOAD CREATED TESTS
+        // ==========================================
+
+        async function load() {
+
+            $("tests").textContent = "Loading tests...";
+
+            const snap = await getDocs(
+                query(
+                    collection(db, "tests"),
+                    orderBy("createdAt", "desc")
+                )
+            );
+
+            $("tests").replaceChildren();
+
+            if (snap.empty) {
+
+                $("tests").textContent = "No tests created yet.";
+
+                return;
+
+            }
+
+            snap.forEach(documentSnapshot => {
+
+                const data = documentSnapshot.data();
+
+                const row = document.createElement("p");
+
+                row.textContent =
+                    `${data.title || "Test"} — ` +
+                    `${data.published ? "Published" : "Draft"} — ` +
+                    `${data.questionCount || 0} questions`;
+
+                $("tests").append(row);
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 6. GENERATE QUESTIONS WITH AI
+        // ==========================================
+
+        $("generate").onclick = async () => {
+
+            try {
+
+                if (!user) {
+
+                    throw new Error("Please login first.");
+
+                }
+
+                const title = $("title").value.trim();
+
+                const studentClass = $("studentClass").value;
+
+                const driveUrl = $("pdf").value.trim();
+
+                if (!title) {
+
+                    throw new Error("Enter test title.");
+
+                }
+
+                if (!studentClass) {
+
+                    throw new Error("Select class.");
+
+                }
+
+                if (!driveUrl) {
+
+                    throw new Error("Enter Google Drive PDF URL.");
+
+                }
+
+                $("generate").disabled = true;
+
+                $("review").hidden = true;
+
+                say("AI is reading your PDF. Please wait...");
+
+                const token = await user.getIdToken();
+
+
+                // API REQUEST: use the same origin as the admin page.
+                // Never hard-code localhost for the production website.
+                const apiUrl = new URL("/api/extract-test", window.location.origin);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 120000);
+                let response;
+                try {
+                    response = await fetch(apiUrl.href, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({
+                            driveUrl,
+                            studentClass,
+                            subject: "Mathematics"
+                        }),
+                        signal: controller.signal,
+                        cache: "no-store",
+                        redirect: "follow"
+                    });
+                } catch (networkError) {
+                    console.error("API network failure:", {
+                        url: apiUrl.href,
+                        page: window.location.href,
+                        message: networkError.message
+                    });
+                    if (networkError.name === "AbortError") {
+                        throw new Error("Request timed out after 120 seconds. Check the Vercel terminal and server logs.");
+                    }
+                    throw new Error(
+                        "Cannot reach API at " + apiUrl.href +
+                        ". Make sure this page is opened through npx vercel dev (http://localhost:3000/admin-tests.html), " +
+                        "not VS Code Live Server, file://, or a different host. Details: " + networkError.message
+                    );
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+
+                const responseText = await response.text();
+                console.log("API URL:", apiUrl.href);
+                console.log("API status:", response.status);
+                console.log("API response:", responseText);
+
+                if (!responseText.trim()) {
+                    throw new Error(
+                        "API returned an empty response (HTTP " + response.status + ") at " +
+                        apiUrl.href + ". Check Vercel terminal and Network tab."
+                    );
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    throw new Error(
+                        "API returned non-JSON response (HTTP " + response.status + "): " +
+                        responseText.slice(0, 250)
+                    );
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        (data.error || data.message || "Question extraction failed") +
+                        " (HTTP " + response.status +
+                        (data.step ? ", step: " + data.step : "") + ")"
+                    );
+                }
+
+                if (!Array.isArray(data.questions) || data.questions.length === 0) {
+                    throw new Error("No MCQ questions found in this PDF.");
+                }
+
+
+                // CONVERT BACKEND FORMAT TO FRONTEND FORMAT
+                items = data.questions.map(q => {
+
+                    const correctAnswer = String(
+                        q.correctAnswer || ""
+                    ).trim().toUpperCase();
+
+                    const correctOption =
+                        ["A", "B", "C", "D"].indexOf(correctAnswer);
+
+                    return {
+
+                        question: String(q.question || ""),
+
+                        options: [
+
+                            String(q.options?.A || ""),
+
+                            String(q.options?.B || ""),
+
+                            String(q.options?.C || ""),
+
+                            String(q.options?.D || "")
+
+                        ],
+
+                        correctOption,
+
+                        explanation: String(q.explanation || ""),
+
+                        needsReview:
+                            q.needsReview === true ||
+                            correctOption === -1
+
+                    };
+
+                });
+
+
+                draw();
+
+                $("review").hidden = false;
+
+                say(
+                    items.length +
+                    " questions extracted successfully. " +
+                    "Verify every answer before publishing.",
+                    "success"
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "Question generation error:",
+                    error
+                );
+
+                say(
+                    error.message || "Something went wrong.",
+                    "error"
+                );
+
+            } finally {
+
+                $("generate").disabled = false;
+
+            }
+
+        };
+
+
+        // ==========================================
+        // 7. SAVE DRAFT / PUBLISH
+        // ==========================================
+
+        async function save(publish) {
+
+            if (!items.length) {
+
+                throw new Error("Generate questions first.");
+
+            }
+
+
+            // Validate all questions
+            items.forEach((q, index) => {
+
+                if (!q.question || !q.question.trim()) {
+
+                    throw new Error(
+                        `Question ${index + 1} is empty.`
+                    );
+
+                }
+
+                if (
+                    !Array.isArray(q.options) ||
+                    q.options.length !== 4 ||
+                    q.options.some(option => !option.trim())
+                ) {
+
+                    throw new Error(
+                        `Complete all four options for question ${index + 1}.`
+                    );
+
+                }
+
+                if (
+                    !Number.isInteger(q.correctOption) ||
+                    q.correctOption < 0 ||
+                    q.correctOption > 3
+                ) {
+
+                    throw new Error(
+                        `Select the correct answer for question ${index + 1}.`
+                    );
+
+                }
+
+            });
+
+
+            if (publish && items.some(q => q.needsReview)) {
+
+                throw new Error(
+                    "Clear all manual review flags before publishing."
+                );
+
+            }
+
+
+            const duration = Number($("duration").value);
+
+            const marks = Number($("marks").value);
+
+            if (
+                !Number.isInteger(duration) ||
+                duration < 1 ||
+                duration > 300 ||
+                !Number.isInteger(marks) ||
+                marks < 1
+            ) {
+
+                throw new Error(
+                    "Invalid duration or marks."
+                );
+
+            }
+
+
+            if (!$("title").value.trim()) {
+
+                throw new Error("Enter test title.");
+
+            }
+
+
+            // CREATE TEST DOCUMENT
+            const test = await addDoc(
+                collection(db, "tests"),
+                {
+
+                    title: $("title").value.trim(),
+
+                    studentClass: $("studentClass").value,
+
+                    subject: "Mathematics",
+
+                    testType: "full",
+
+                    chapter: $("chapter").value.trim(),
+
+                    durationMinutes: duration,
+
+                    totalMarks: marks,
+
+                    questionCount: items.length,
+
+                    pdfUrl: $("pdf").value.trim(),
+
+                    published: false,
+
+                    createdBy: user.uid,
+
+                    createdAt: serverTimestamp()
+
+                }
+            );
+
+
+            // SAVE QUESTIONS AND ANSWER KEYS IN BATCHES
+            for (
+                let start = 0;
+                start < items.length;
+                start += 200
+            ) {
+
+                const batch = writeBatch(db);
+
+                const chunk = items.slice(start, start + 200);
+
+                chunk.forEach((q, j) => {
+
+                    const questionRef = doc(
+                        collection(db, "testQuestions")
+                    );
+
+                    batch.set(questionRef, {
+
+                        testId: test.id,
+
+                        question: q.question,
+
+                        options: q.options,
+
+                        order: start + j + 1
+
+                    });
+
+
+                    // Answer key remains admin-only
+                    batch.set(
+                        doc(db, "testAnswerKeys", questionRef.id),
+                        {
+
+                            testId: test.id,
+
+                            correctOption: Number(q.correctOption),
+
+                            explanation: q.explanation
+
+                        }
+                    );
+
+                });
+
+                await batch.commit();
+
+            }
+
+
+            // PUBLISH ONLY AFTER ALL QUESTIONS ARE SAVED
+            if (publish) {
+
+                await updateDoc(
+                    test,
+                    {
+
+                        published: true,
+
+                        publishedAt: serverTimestamp()
+
+                    }
+                );
+
+            }
+
+
+            say(
+                publish
+                    ? "Test published successfully!"
+                    : "Test saved as draft successfully!",
+                "success"
+            );
+
+
+            items = [];
+
+            $("review").hidden = true;
+
+            await load();
+
+        }
+
+
+        // ==========================================
+        // 8. DRAFT BUTTON
+        // ==========================================
+
+        $("draft").onclick = async () => {
+
+            $("draft").disabled = true;
+
+            try {
+
+                await save(false);
+
+            } catch (error) {
+
+                console.error("Draft save error:", error);
+
+                say(error.message, "error");
+
+            } finally {
+
+                $("draft").disabled = false;
+
+            }
+
+        };
+
+
+        // ==========================================
+        // 9. PUBLISH BUTTON
+        // ==========================================
+
+        $("publish").onclick = async () => {
+
+            $("publish").disabled = true;
+
+            try {
+
+                await save(true);
+
+            } catch (error) {
+
+                console.error("Publish error:", error);
+
+                say(error.message, "error");
+
+            } finally {
+
+                $("publish").disabled = false;
+
+            }
+
+        };
+
+
+        // ==========================================
+        // 10. LOGOUT
+        // ==========================================
+
+        $("logout").onclick = async () => {
+
+            try {
+
+                await signOut(auth);
+
+                location.href = "admin.html";
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        };
+
+
+        // ==========================================
+        // 11. ADMIN AUTHENTICATION
+        // ==========================================
+
+        onAuthStateChanged(auth, async currentUser => {
+
+            user = currentUser;
+
+            if (!currentUser) {
+
+                $("gate").textContent =
+                    "Please login as admin.";
+
+                return;
+
+            }
+
+
+            if (currentUser.uid !== ADMIN) {
+
+                $("gate").textContent =
+                    "Access denied.";
+
+                return;
+
+            }
+
+
+            $("gate").hidden = true;
+
+            $("panel").hidden = false;
+
+
+            try {
+
+                await load();
+
+            } catch (error) {
+
+                console.error("Test loading error:", error);
+
+                $("tests").textContent =
+                    "Unable to load tests: " + error.message;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

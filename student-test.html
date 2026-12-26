@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Mathematics Test | Nishtha Institute</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #14213d;
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header span {
+            color: #e5a928;
+        }
+
+        .timer {
+            background: white;
+            color: #14213d;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 20px;
+            min-width: 105px;
+            text-align: center;
+        }
+
+        .timer.warning {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 25px auto;
+            padding: 0 16px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 290px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #dce4f0;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .test-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #64748b;
+            font-size: 14px;
+            margin: 12px 0 22px;
+        }
+
+        .question-number {
+            color: #64748b;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 21px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid #dce4f0;
+            border-radius: 9px;
+            padding: 15px;
+            cursor: pointer;
+            line-height: 1.5;
+            transition: .15s;
+        }
+
+        .option:hover {
+            border-color: #14213d;
+            background: #f8faff;
+        }
+
+        .option.selected {
+            border: 2px solid #14213d;
+            background: #edf2ff;
+        }
+
+        .option input {
+            margin-top: 4px;
+            accent-color: #14213d;
+        }
+
+        .option-label {
+            font-weight: bold;
+            min-width: 22px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            padding: 12px 17px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #14213d;
+            color: white;
+        }
+
+        .secondary {
+            background: #e8edf6;
+            color: #14213d;
+        }
+
+        .review-btn {
+            background: #fff2cc;
+            color: #8a5a00;
+        }
+
+        .submit-btn {
+            background: #087f5b;
+            color: white;
+        }
+
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 9px;
+            margin: 18px 0;
+        }
+
+        .palette button {
+            padding: 11px 5px;
+            background: #e8edf6;
+            color: #14213d;
+            border: 1px solid #dce4f0;
+        }
+
+        .palette button.answered {
+            background: #087f5b;
+            color: white;
+        }
+
+        .palette button.review {
+            background: #e5a928;
+            color: #14213d;
+        }
+
+        .palette button.current {
+            outline: 3px solid #14213d;
+            outline-offset: 2px;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+            background: #e8edf6;
+            border: 1px solid #cbd5e1;
+        }
+
+        .dot.green {
+            background: #087f5b;
+        }
+
+        .dot.yellow {
+            background: #e5a928;
+        }
+
+        .dot.blue {
+            background: #14213d;
+        }
+
+        #message {
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 17px;
+        }
+
+        #error {
+            color: #dc2626;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .progress {
+            height: 7px;
+            background: #e8edf6;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress div {
+            height: 100%;
+            background: #087f5b;
+            width: 0;
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            header {
+                padding: 13px 16px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <b>NISHTHA <span>INSTITUTE</span></b>
+        <div class="timer" id="timer">--:--</div>
+    </header>
+
+    <main>
+
+        <div id="message">
+            Checking student account...
+        </div>
+
+        <div id="testArea" hidden>
+
+            <section class="card">
+                <h2 id="testTitle">Mathematics Test</h2>
+
+                <div class="test-info">
+                    <span id="testClass"></span>
+                    <span id="testDuration"></span>
+                    <span id="testMarks"></span>
+                </div>
+
+                <div id="error"></div>
+
+                <div class="progress">
+                    <div id="progressBar"></div>
+                </div>
+            </section>
+
+            <div class="layout">
+
+                <section class="card">
+
+                    <div class="question-number" id="questionNumber">
+                        Question 1
+                    </div>
+
+                    <div class="question-text" id="questionText"></div>
+
+                    <div class="options" id="options"></div>
+
+                    <div class="controls">
+
+                        <button class="secondary" id="previous">
+                            ← Previous
+                        </button>
+
+                        <button class="review-btn" id="markReview">
+                            Mark for Review
+                        </button>
+
+                        <button class="primary" id="next">
+                            Next →
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <aside class="card">
+
+                    <h3>Question Palette</h3>
+
+                    <p class="test-info">
+                        Click a number to visit a question.
+                    </p>
+
+                    <div class="palette" id="palette"></div>
+
+                    <div class="legend">
+                        <span><i class="dot green"></i> Answered</span>
+                        <span><i class="dot"></i> Not answered</span>
+                        <span><i class="dot yellow"></i> Review</span>
+                        <span><i class="dot blue"></i> Current</span>
+                    </div>
+
+                    <hr style="border:0;border-top:1px solid #e2e8f0;margin:20px 0">
+
+                    <p id="answeredCount">Answered: 0</p>
+                    <p id="unansweredCount">Not answered: 0</p>
+                    <p id="reviewCount">Marked for review: 0</p>
+
+                    <button class="submit-btn" id="submit" style="width:100%;margin-top:20px">
+                        Submit Test
+                    </button>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script type="module">
+
+        import { auth } from "./firebase-config.js";
+
+        import {
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+        const $ = id => document.getElementById(id);
+
+        const params = new URLSearchParams(location.search);
+        const testId = params.get("testId");
+
+        let user = null;
+        let test = null;
+        let questions = [];
+        let answers = {};
+        let marked = new Set();
+        let currentIndex = 0;
+        let attemptId = null;
+        let expiresAt = 0;
+        let timerInterval = null;
+        let submitting = false;
+
+        function showMessage(message) {
+            $("message").hidden = false;
+            $("message").textContent = message;
+            $("testArea").hidden = true;
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remaining = seconds % 60;
+
+            return (
+                String(minutes).padStart(2, "0") +
+                ":" +
+                String(remaining).padStart(2, "0")
+            );
+        }
+
+        async function apiRequest(payload) {
+
+            const token = await user.getIdToken();
+
+            const controller = new AbortController();
+
+            const timeout = setTimeout(
+                () => controller.abort(),
+                30000
+            );
+
+            try {
+
+                const response = await fetch("/api/submit-test", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+
+                const text = await response.text();
+
+                let data;
+
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    throw new Error(
+                        "Server returned an invalid response. HTTP " +
+                        response.status
+                    );
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "Request failed. HTTP " + response.status
+                    );
+                }
+
+                return data;
+
+            } catch (error) {
+
+                if (error.name === "AbortError") {
+                    throw new Error("Server request timed out. Please try again.");
+                }
+
+                throw error;
+
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        async function startTest() {
+
+            if (!testId) {
+                throw new Error("Test ID is missing from the URL.");
+            }
+
+            const data = await apiRequest({
+                action: "start",
+                testId
+            });
+
+            test = data.test;
+            questions = data.questions;
+            attemptId = data.attemptId;
+            expiresAt = data.expiresAt;
+
+            if (!questions.length) {
+                throw new Error("No questions are available in this test.");
+            }
+
+            questions.forEach(q => {
+                answers[q.id] = null;
+            });
+
+            $("testTitle").textContent = test.title;
+            $("testClass").textContent = test.studentClass;
+            $("testDuration").textContent =
+                test.durationMinutes + " minutes";
+            $("testMarks").textContent =
+                test.totalMarks + " marks";
+
+            $("message").hidden = true;
+            $("testArea").hidden = false;
+
+            drawPalette();
+            drawQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            function update() {
+
+                const remaining = Math.max(
+                    0,
+                    Math.ceil((expiresAt - Date.now()) / 1000)
+                );
+
+                $("timer").textContent = formatTime(remaining);
+
+                $("timer").classList.toggle(
+                    "warning",
+                    remaining <= 300
+                );
+
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest(true);
+                }
+            }
+
+            update();
+
+            timerInterval = setInterval(update, 1000);
+        }
+
+        function drawQuestion() {
+
+            const q = questions[currentIndex];
+
+            if (!q) return;
+
+            $("questionNumber").textContent =
+                `Question ${currentIndex + 1} of ${questions.length}`;
+
+            $("questionText").textContent = q.question;
+
+            $("options").replaceChildren();
+
+            const optionLabels = ["A", "B", "C", "D"];
+
+            q.options.forEach((optionText, index) => {
+
+                const label = document.createElement("label");
+
+                label.className = "option";
+
+                if (answers[q.id] === index) {
+                    label.classList.add("selected");
+                }
+
+                const radio = document.createElement("input");
+
+                radio.type = "radio";
+                radio.name = "answer";
+                radio.value = index;
+                radio.checked = answers[q.id] === index;
+
+                const letter = document.createElement("span");
+                letter.className = "option-label";
+                letter.textContent = optionLabels[index] + ".";
+
+                const text = document.createElement("span");
+                text.textContent = optionText;
+
+                radio.addEventListener("change", () => {
+
+                    answers[q.id] = index;
+
+                    drawQuestion();
+                    drawPalette();
+
+                });
+
+                label.append(radio, letter, text);
+
+                $("options").append(label);
+
+            });
+
+            $("previous").disabled = currentIndex === 0;
+
+            $("next").disabled =
+                currentIndex === questions.length - 1;
+
+            $("markReview").textContent =
+                marked.has(q.id)
+                    ? "Remove Review Mark"
+                    : "Mark for Review";
+
+            const answered = Object.values(answers).filter(
+                answer => answer !== null
+            ).length;
+
+            $("progressBar").style.width =
+                (answered / questions.length * 100) + "%";
+
+            updateCounts();
+        }
+
+        function drawPalette() {
+
+            $("palette").replaceChildren();
+
+            questions.forEach((q, index) => {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.textContent = index + 1;
+
+                if (answers[q.id] !== null) {
+                    button.classList.add("answered");
+                }
+
+                if (marked.has(q.id)) {
+                    button.classList.add("review");
+                }
+
+                if (index === currentIndex) {
+                    button.classList.add("current");
+                }
+
+                button.addEventListener("click", () => {
+                    currentIndex = index;
+                    drawQuestion();
+                    drawPalette();
+                });
+
+                $("palette").append(button);
+
+            });
+
+            updateCounts();
+        }
+
+        function updateCounts() {
+
+            const answered = Object.values(answers).filter(
+                answer => answer !== null
+            ).length;
+
+            $("answeredCount").textContent =
+                "Answered: " + answered;
+
+            $("unansweredCount").textContent =
+                "Not answered: " + (questions.length - answered);
+
+            $("reviewCount").textContent =
+                "Marked for review: " + marked.size;
+        }
+
+        $("previous").addEventListener("click", () => {
+
+            if (currentIndex > 0) {
+                currentIndex--;
+                drawQuestion();
+                drawPalette();
+            }
+
+        });
+
+        $("next").addEventListener("click", () => {
+
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                drawQuestion();
+                drawPalette();
+            }
+
+        });
+
+        $("markReview").addEventListener("click", () => {
+
+            const id = questions[currentIndex].id;
+
+            if (marked.has(id)) {
+                marked.delete(id);
+            } else {
+                marked.add(id);
+            }
+
+            drawQuestion();
+            drawPalette();
+        });
+
+        async function submitTest(autoSubmit = false) {
+
+            if (submitting || !attemptId) return;
+
+            if (!autoSubmit) {
+
+                const unanswered = Object.values(answers).filter(
+                    answer => answer === null
+                ).length;
+
+                const message =
+                    unanswered > 0
+                        ? `${unanswered} questions are unanswered. Submit test anyway?`
+                        : "Are you sure you want to submit your test?";
+
+                if (!confirm(message)) return;
+            }
+
+            submitting = true;
+
+            $("submit").disabled = true;
+            $("submit").textContent = "Submitting...";
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            showMessage(
+                autoSubmit
+                    ? "Time is over. Submitting your test..."
+                    : "Submitting your answers. Please wait..."
+            );
+
+            try {
+
+                const response = await apiRequest({
+                    action: "submit",
+                    attemptId,
+                    answers
+                });
+
+                sessionStorage.setItem(
+                    "nishthaLastResult",
+                    JSON.stringify(response.result)
+                );
+
+                location.replace(
+                    "student-result.html?attemptId=" +
+                    encodeURIComponent(attemptId)
+                );
+
+            } catch (error) {
+
+                submitting = false;
+
+                $("submit").disabled = false;
+                $("submit").textContent = "Submit Test";
+
+                $("testArea").hidden = false;
+                $("message").hidden = true;
+
+                $("error").textContent =
+                    "Submission failed: " + error.message +
+                    "\nPlease try Submit Test again.";
+
+                // If time has expired, retry after the student
+                // presses the Submit button.
+                if (Date.now() >= expiresAt) {
+                    $("timer").textContent = "00:00";
+                }
+            }
+        }
+
+        $("submit").addEventListener("click", () => {
+            submitTest(false);
+        });
+
+        onAuthStateChanged(auth, async currentUser => {
+
+            if (!currentUser) {
+                location.replace("student-login.html");
+                return;
+            }
+
+            user = currentUser;
+
+            try {
+                await startTest();
+            } catch (error) {
+                console.error("Test start error:", error);
+                showMessage("Unable to start test: " + error.message);
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

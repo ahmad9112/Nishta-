@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Result | Nishtha Institute">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #14213d;
+        }
+
+        header {
+            background: #14213d;
+            color: white;
+            padding: 18px 6%;
+        }
+
+        header span { color: #e5a928; }
+
+        main {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #dce4f0;
+            border-radius: 13px;
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .score {
+            text-align: center;
+        }
+
+        .score h1 {
+            font-size: 48px;
+            margin: 15px 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .stat {
+            padding: 18px 8px;
+            background: #f3f6fb;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .question {
+            border: 1px solid #dce4f0;
+            border-radius: 10px;
+            padding: 17px;
+            margin: 15px 0;
+        }
+
+        .correct { color: #087f5b; }
+        .wrong { color: #dc2626; }
+        .unattempted { color: #b7791f; }
+
+        .option {
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 7px;
+            margin: 7px 0;
+        }
+
+        .explanation {
+            background: #edf2ff;
+            padding: 13px;
+            border-radius: 8px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        button {
+            background: #14213d;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 13px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media(max-width:600px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .card { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <b>NISHTHA <span>INSTITUTE</span></b>
+    </header>
+
+    <main>
+
+        <div id="message" class="card">
+            Loading result...
+        </div>
+
+        <div id="resultArea" hidden>
+
+            <section class="card score">
+                <h2 id="testTitle">Mathematics Test</h2>
+                <p>Your test has been submitted successfully.</p>
+
+                <h1 id="score">0 / 0</h1>
+                <h3 id="percentage">0%</h3>
+
+                <div class="stats">
+                    <div class="stat">
+                        <b id="correct" class="correct">0</b>
+                        Correct
+                    </div>
+
+                    <div class="stat">
+                        <b id="wrong" class="wrong">0</b>
+                        Wrong
+                    </div>
+
+                    <div class="stat">
+                        <b id="unattempted" class="unattempted">0</b>
+                        Unattempted
+                    </div>
+
+                    <div class="stat">
+                        <b id="total">0</b>
+                        Total
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Question-wise Review</h2>
+                <div id="review"></div>
+            </section>
+
+            <button onclick="location.href='student-dashboard.html'">
+                Back to Dashboard
+            </button>
+
+        </div>
+
+    </main>
+
+    <script type="module">
+
+        import { auth } from "./firebase-config.js";
+
+        import {
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+        const $ = id => document.getElementById(id);
+
+        const params = new URLSearchParams(location.search);
+        const attemptId = params.get("attemptId");
+
+        async function loadResult(user) {
+
+            if (!attemptId) {
+                throw new Error("Attempt ID missing.");
+            }
+
+            const response = await fetch("/api/submit-test", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + await user.getIdToken()
+                },
+                body: JSON.stringify({
+                    action: "result",
+                    attemptId
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Unable to load result.");
+            }
+
+            const r = data.result;
+
+            $("testTitle").textContent = r.testTitle;
+            $("score").textContent = `${r.score} / ${r.totalMarks}`;
+            $("percentage").textContent = `${r.percentage}%`;
+            $("correct").textContent = r.correct;
+            $("wrong").textContent = r.wrong;
+            $("unattempted").textContent = r.unattempted;
+            $("total").textContent = r.totalQuestions;
+
+            r.review.forEach((q, index) => {
+
+                const box = document.createElement("article");
+                box.className = "question";
+
+                const heading = document.createElement("h3");
+                heading.textContent =
+                    `Question ${index + 1}: ${q.question}`;
+
+                const status = document.createElement("p");
+                status.className = q.status;
+                status.textContent =
+                    q.status === "correct"
+                        ? "Correct answer"
+                        : q.status === "wrong"
+                            ? "Incorrect answer"
+                            : "Not attempted";
+
+                box.append(heading, status);
+
+                ["A", "B", "C", "D"].forEach((letter, i) => {
+
+                    const option = document.createElement("p");
+                    option.className = "option";
+
+                    let suffix = "";
+
+                    if (i === q.correctOption) {
+                        suffix = " — Correct answer";
+                    }
+
+                    if (i === q.selectedOption) {
+                        suffix += " — Your answer";
+                    }
+
+                    option.textContent =
+                        `${letter}. ${q.options[i]}${suffix}`;
+
+                    box.append(option);
+                });
+
+                const explanation = document.createElement("div");
+                explanation.className = "explanation";
+
+                explanation.textContent =
+                    "Explanation: " +
+                    (q.explanation || "No explanation available.");
+
+                box.append(explanation);
+
+                $("review").append(box);
+            });
+
+            $("message").hidden = true;
+            $("resultArea").hidden = false;
+        }
+
+        onAuthStateChanged(auth, async user => {
+
+            if (!user) {
+                location.replace("student-login.html");
+                return;
+            }
+
+            try {
+                await loadResult(user);
+            } catch (error) {
+                $("message").textContent =
+                    "Unable to load result: " + error.message;
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
