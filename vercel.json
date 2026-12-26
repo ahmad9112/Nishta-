@@ -1,0 +1,15 @@
+{
+    "redirects": [
+        {
+            "source": "/:path*",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "nishthainstitute.com"
+                }
+            ],
+            "destination": "https://www.nishthainstitute.com/:path*",
+            "permanent": true
+        }
+    ]
+}
