@@ -2196,3 +2196,43 @@ footer {
         height: 115px;
     }
 }
+
+
+.course-card .price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    line-height: 1.4;
+}
+
+.course-card .price-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.course-card .price-main del {
+    color: #777;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.course-card .price-main strong {
+    color: #19243d;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.course-card .price-main .discount {
+    color: #16a36a;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.course-card .price small {
+    display: block;
+    font-size: 11px;
+    color: #777;
+}
